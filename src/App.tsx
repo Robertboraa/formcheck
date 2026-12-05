@@ -13,9 +13,12 @@ import { DEFAULT_MODEL, POSE_MODELS, modelInfo } from './pose'
 
 type Screen = 'start' | 'session' | 'summary' | 'auth' | 'history' | 'saved' | 'research'
 
+// a new key, so everyone starts on the new default model (MoveNet Thunder) once
+const MODEL_KEY = 'formcheck-model-v2'
+
 function savedModel() {
   try {
-    const id = localStorage.getItem('formcheck-model')
+    const id = localStorage.getItem(MODEL_KEY)
     return POSE_MODELS.some((m) => m.id === id) ? id! : DEFAULT_MODEL
   } catch {
     return DEFAULT_MODEL
@@ -36,7 +39,7 @@ function App() {
   function pickModel(id: string) {
     setModelId(id)
     try {
-      localStorage.setItem('formcheck-model', id)
+      localStorage.setItem(MODEL_KEY, id)
     } catch {
       // not saved between visits, still used now
     }
@@ -237,15 +240,15 @@ function App() {
 
             <span className="label">2. Pose model</span>
             <div className="segmented model-picker">
-              {POSE_MODELS.filter((m) => m.id === 'mediapipe-full' || m.id === 'yolo11n').map((m) => (
-                <button key={m.id} className={m.id === modelId ? 'selected' : ''} onClick={() => pickModel(m.id)}>
-                  {m.family === 'yolo' ? 'YOLO' : 'MediaPipe'}
+              {(['movenet-thunder', 'mediapipe-full', 'yolo11n'] as const).map((id) => (
+                <button key={id} className={id === modelId ? 'selected' : ''} onClick={() => pickModel(id)}>
+                  {id === 'movenet-thunder' ? 'MoveNet (recommended)' : id === 'mediapipe-full' ? 'MediaPipe' : 'YOLO'}
                 </button>
               ))}
             </div>
             <p className="muted small model-note">
               {modelInfo(modelId).name}: {modelInfo(modelId).note}.
-              {modelInfo(modelId).family === 'yolo' && ' The weight-on-toes check needs the feet, so it is off.'}
+              {modelInfo(modelId).family !== 'mediapipe' && ' The weight-on-toes check needs the feet, so it is off.'}
             </p>
 
             <span className="label">3. Start</span>

@@ -96,7 +96,7 @@ function Camera({ file, exercise, onRep, modelId, children }: Props) {
                 }
             }
 
-            // pose model (MediaPipe or YOLO, picked on the start screen)
+            // pose model (MoveNet Thunder by default, picked on the start screen)
             const loaded = await loadPoseModel(modelId)
             if (stopped) {
                 loaded.close()

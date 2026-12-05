@@ -2,7 +2,7 @@
 
 A web app that watches you exercise through your camera and tells you, rep by rep, what to fix in your form. Sign in to save your sessions and track your progress over time.
 
-Google's MediaPipe pose model runs directly in the browser. It measures joint angles every frame and judges each rep with transparent rules whose thresholds were set from recorded clips. The video never leaves the device: only the numbers about each rep are saved, and only if you sign in.
+A pose model runs directly in the browser: MoveNet Thunder by default, chosen because it measured squat and push-up joint angles most accurately of the four models we compared (MediaPipe, YOLO11-pose, MoveNet, RTMO). It measures joint angles every frame and judges each rep with transparent rules whose thresholds were set from recorded clips. The video never leaves the device: only the numbers about each rep are saved, and only if you sign in.
 
 > Capstone project, BSc Software Engineering, Bahçeşehir University: *AI-Powered Gym Movement Form Analyzer*.
 
@@ -31,7 +31,7 @@ Google's MediaPipe pose model runs directly in the browser. It measures joint an
 ```
 Browser (React + TypeScript)                         API (Node + Express)          PostgreSQL
 ┌──────────────────────────────────────────────┐    ┌──────────────────────────┐   ┌────────────┐
-│ camera / video → MediaPipe or YOLO11-pose    │    │ /api/auth   register,    │   │ users      │
+│ camera / video → MoveNet (default) or others │    │ /api/auth   register,    │   │ users      │
 │   → joint angles → smoothing                 │    │             login, me    │   │ sessions   │
 │   → rep state machine → rules → verdict      │───▶│ /api/sessions save, list,│──▶│ reps       │
 │ video stays here; only rep numbers are sent  │JSON│             get, delete  │SQL└────────────┘
@@ -44,7 +44,7 @@ Browser (React + TypeScript)                         API (Node + Express)       
 - **Rep counting follows the movement.** A rep is the main angle (knee or elbow) dropping by a set range from wherever the top is, then rising by that range from wherever the bottom is. People who never fully lock out, or who do half reps, are still counted, and depth and lockout are judged separately.
 - **The body must actually move.** A rep only counts if the shoulders rise as the joint straightens, so stepping off the equipment isn't counted.
 - **Smoothing** (an exponential moving average) stops a single bad frame from triggering a cue.
-- **Visibility checks.** A rule is only applied when MediaPipe can clearly see the joints it depends on. The app says less rather than guess.
+- **Visibility checks.** A rule is only applied when the pose model can clearly see the joints it depends on. The app says less rather than guess.
 - **Exercises are configuration.** Everything specific to an exercise lives in `src/exercises.ts`: the angle that drives counting, the measurements, and the rules, each pointing at the body part it's about.
 
 ### Pose models: MediaPipe, YOLO, MoveNet and RTMO
